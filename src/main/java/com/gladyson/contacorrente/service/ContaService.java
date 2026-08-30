@@ -8,6 +8,7 @@ import com.gladyson.contacorrente.exception.ValorInvalidoException;
 import com.gladyson.contacorrente.infra.ConnectionFactory;
 import com.gladyson.contacorrente.model.Conta;
 import com.gladyson.contacorrente.model.Movimentacao;
+import java.util.List;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -289,6 +290,39 @@ public class ContaService {
             if (conexao != null) {
                 try {
                     conexao.setAutoCommit(true);
+                    conexao.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    public List<Movimentacao> extrato(String numero) {
+        Connection conexao = null;
+
+        try {
+            conexao = ConnectionFactory.getConnection();
+
+            ContaDAO contaDAO = new ContaDAO(conexao);
+            MovimentacaoDAO movimentacaoDAO = new MovimentacaoDAO(conexao);
+
+            Conta conta = contaDAO.buscarPorNumero(numero);
+
+            if (conta == null) {
+                throw new ContaNaoEncontradaException(
+                        "Conta não encontrada: " + numero
+                );
+            }
+
+            return movimentacaoDAO.listarPorConta(conta.getId());
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro ao consultar extrato", e);
+
+        } finally {
+            if (conexao != null) {
+                try {
                     conexao.close();
                 } catch (SQLException e) {
                     e.printStackTrace();
