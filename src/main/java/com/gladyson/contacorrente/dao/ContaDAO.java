@@ -2,6 +2,7 @@ package com.gladyson.contacorrente.dao;
 
 import com.gladyson.contacorrente.model.Conta;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -53,6 +54,24 @@ public class ContaDAO {
             if (rs != null) {
                 rs.close();
             }
+            if (stmt != null) {
+                stmt.close();
+            }
+        }
+    }
+
+    public void atualizarSaldo(String numero, BigDecimal novoSaldo) throws SQLException {
+        String sql = "UPDATE conta SET saldo = ? WHERE numero = ?";
+
+        PreparedStatement stmt = null;
+
+        try {
+            stmt = conexao.prepareStatement(sql);
+            stmt.setBigDecimal(1, novoSaldo);
+            stmt.setString(2, numero);
+
+            stmt.executeUpdate();
+        } finally {
             if (stmt != null) {
                 stmt.close();
             }
