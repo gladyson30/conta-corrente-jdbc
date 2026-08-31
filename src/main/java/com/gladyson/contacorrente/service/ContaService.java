@@ -17,6 +17,16 @@ import java.sql.SQLException;
 public class ContaService {
 
     public void abrirConta(String numero, String titular) {
+        validarNumero(numero);
+
+        if (!numero.matches("\\d+")) {
+            throw new IllegalArgumentException("Numero da conta deve conter apenas digitos");
+        }
+
+        if (titular == null || titular.trim().isEmpty()) {
+            throw new IllegalArgumentException("Titular e obrigatorio");
+        }
+
         Connection conexao = null;
 
         try {
@@ -30,9 +40,7 @@ public class ContaService {
                 throw new ContaJaExisteException("Conta já existe: " + numero);
             }
 
-
             Conta conta = new Conta(numero, titular, BigDecimal.ZERO);
-
 
             contaDAO.inserir(conta);
 
@@ -40,7 +48,6 @@ public class ContaService {
             throw new RuntimeException("Erro ao abrir conta", e);
 
         } finally {
-            // Fecha a conexão
             if (conexao != null) {
                 try {
                     conexao.close();
@@ -51,8 +58,10 @@ public class ContaService {
         }
     }
 
-
     public void depositar(String numero, BigDecimal valor) {
+        validarNumero(numero);
+        validarValor(valor);
+
         Connection conexao = null;
 
         try {
@@ -101,6 +110,8 @@ public class ContaService {
     }
 
     public void sacar(String numero, BigDecimal valor) {
+        validarNumero(numero);
+        validarValor(valor);
         Connection conexao = null;
 
         try {
@@ -151,6 +162,8 @@ public class ContaService {
     }
 
     public BigDecimal consultarSaldo(String numero) {
+        validarNumero(numero);
+
         Connection conexao = null;
 
         try {
@@ -184,6 +197,9 @@ public class ContaService {
 
 
     public void transferir(String numeroOrigem, String numeroDestino, BigDecimal valor) {
+        validarNumero(numeroOrigem);
+        validarNumero(numeroDestino);
+        validarValor(valor);
         Connection conexao = null;
 
         try {
@@ -299,6 +315,8 @@ public class ContaService {
     }
 
     public List<Movimentacao> extrato(String numero) {
+        validarNumero(numero);
+
         Connection conexao = null;
 
         try {
@@ -331,4 +349,20 @@ public class ContaService {
         }
     }
 
+
+    private void validarNumero(String numero) {
+        if (numero == null || numero.trim().isEmpty()) {
+            throw new IllegalArgumentException("Numero da conta e obrigatorio");
+        }
+    }
+
+    private void validarValor(BigDecimal valor) {
+        if (valor == null) {
+            throw new ValorInvalidoException("Valor e obrigatorio");
+        }
+        if (valor.scale() > 2) {
+            throw new ValorInvalidoException("O valor deve ter no maximo duas casas decimais");
+        }
+    }
 }
+
